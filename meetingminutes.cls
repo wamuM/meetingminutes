@@ -612,7 +612,7 @@
               { \sort_return_same: }
           }
       }
-    \seq_use:Nn \l_tmpa_seq { ; ~ }
+    \seq_use:Nn \l_tmpa_seq { ; \c_space_tl  }
   }
 
 % ============================================================
@@ -904,7 +904,7 @@
 
 \NewDocumentCommand{\electionoption}{ m m }
   {
-    \mm_process_name_list:nN {\use:e {#2}} \l_mm_election_voters_seq
+    \mm_process_name_list:nN { #2 } \l_mm_election_voters_seq
     \int_set:Nn \l_tmpa_int { \seq_count:N \l_mm_election_voters_seq }
     
     \int_add:Nn \l_mm_election_total_int { \l_tmpa_int }
@@ -920,7 +920,7 @@
 
 \NewDocumentCommand{\abstention}{ m }
   {
-    \mm_process_name_list:nN {\use:e {#1}} \l_mm_election_voters_seq
+    \mm_process_name_list:nN { #1 } \l_mm_election_voters_seq
     \int_set:Nn \l_tmpa_int { \seq_count:N \l_mm_election_voters_seq }
     
     \int_add:Nn \l_mm_election_total_int { \l_tmpa_int }
@@ -968,11 +968,11 @@
         \section*{\mm_translate:n { tasks }}
         \vspace{0.5em}
         \noindent
-        \begin{tabularx}{\linewidth}{X l l}
+        \begin{tabularx}{\linewidth}{X X l}
           \toprule
             \textbf{\mm_translate:n { task }} & \textbf{\mm_translate:n { assignees }} & \textbf{\mm_translate:n { deadline }} \\
           \midrule
-          \seq_use:Nn \g_mm_tasks_seq { \\ } \\
+          \seq_use:Nn \g_mm_tasks_seq { \\ \addlinespace } \\
           \bottomrule
         \end{tabularx}
       }
