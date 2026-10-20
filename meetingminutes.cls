@@ -21,7 +21,7 @@
 \ProvidesExplClass
   {meetingminutes}
   {2026-10-10}
-  {3}
+  {3.1}
   {Meeting minutes document class}
 
 % ============================================================
@@ -176,6 +176,7 @@
                   { Secretaria }
                 { treasurer }
                   { Tresoreria }
+                { adinterim } { ~(en~funcions) }
                 { decision }
                   { Acord }
                 { action }
@@ -242,6 +243,7 @@
                   { Secretaría }
                 { treasurer }
                   { Tesorería }
+                { adinterim } { ~(en~funciones) }
                 { decision }
                   { Acuerdo }
                 { action }
@@ -308,6 +310,7 @@
                   { Secretary }
                 { treasurer }
                   { Treasurer }
+                { adinterim } { ~(Ad~Interim) }
                 { decision }
                   { Decision }
                 { action }
@@ -442,19 +445,35 @@
 \tl_new:N \g_mm_secretary_tl
 \tl_new:N \g_mm_treasurer_tl
 
+\bool_new:N \l__mm_is_adinterim_bool
+
 % ------------------------------------------------------------
 % Add an attendee: \attendee[role]{Name}
 % ------------------------------------------------------------
 \NewDocumentCommand{\attendee}{ O{} m }
   {
-    \str_case:nnF {#1}
+    \bool_set_false:N \l__mm_is_adinterim_bool
+    \tl_clear:N \l_tmpa_tl 
+    \clist_map_inline:nn {#1}
+    {
+    \str_case:nnF {##1}
       {
-        { chair }     { \tl_gset:Nn \g_mm_chair_tl {#2} }
-        { secretary } { \tl_gset:Nn \g_mm_secretary_tl {#2} }
-        { treasurer } { \tl_gset:Nn \g_mm_treasurer_tl {#2} }
+        { adinterim } { \bool_set_true:N \l__mm_is_adinterim_bool }
+        { ai }        { \bool_set_true:N \l__mm_is_adinterim_bool }
+        { adint }        { \bool_set_true:N \l__mm_is_adinterim_bool }
+        { chair }     { \tl_set:Nn \l_tmpa_tl { chair } \tl_gset:Nn \g_mm_chair_tl {#2} }
+        { secretary } { \tl_set:Nn \l_tmpa_tl { secretary } \tl_gset:Nn \g_mm_secretary_tl {#2} }
+        { treasurer } { \tl_set:Nn \l_tmpa_tl { treasurer } \tl_gset:Nn \g_mm_treasurer_tl {#2} }
       }
-      {}
-    \seq_gput_right:Nn \g_mm_attendees_seq { {#2} {#1} }
+      {
+          \tl_set:Nn \l_tmpa_tl { ##1 }
+      }
+    }
+
+    \seq_gput_right:Ne \g_mm_attendees_seq { 
+    {#2} {\l_tmpa_tl} 
+    {\bool_if:NTF \l__mm_is_adinterim_bool { true } { false }}
+    }
   }
 
 % ------------------------------------------------------------
@@ -469,7 +488,7 @@
 % ------------------------------------------------------------
 \tl_new:N \l_mm_table_body_tl
 
-\cs_new_protected:Npn \mm_append_attendee_row:nn #1#2
+\cs_new_protected:Npn \mm_append_attendee_row:nnn #1#2#3
   {
     \tl_put_right:Nn \l_mm_table_body_tl
       {
@@ -485,33 +504,36 @@
                 { treasurer } { \mm_translate:n { treasurer } }
               }
               { #2 } % Custom role printed as typed
+            \str_if_eq:nnT {#3} { true }
+            { \mm_translate:n { adinterim } }
           }
         \\
       }
   }
 
 % Helper extractions for sorting
-\cs_new:Npn \mm_extract_name:nn #1#2 { #1 }
-\cs_new:Npn \mm_extract_role:nn #1#2 { #2 }
+\cs_new:Npn \mm_extract_name:nnn #1#2#3 { #1 }
+\cs_new:Npn \mm_extract_role:nnn #1#2#3 { #2 }
+\cs_new:Npn \mm_extract_ai:nnn #1#2#3   { #3 }
 
 % Sorting helpers
 \cs_new_protected:Npn \mm_sort_by_name:nn #1#2
   {
-    \str_compare:eNeTF { \mm_extract_name:nn #1 } > { \mm_extract_name:nn #2 }
+    \str_compare:eNeTF { \mm_extract_name:nnn #1 } > { \mm_extract_name:nnn #2 }
       { \sort_return_swapped: }
       { \sort_return_same: }
   }
 
 \cs_new_protected:Npn \mm_sort_by_role_then_name:nn #1#2
   {
-    \str_compare:eNeTF { \mm_extract_role:nn #1 } = { \mm_extract_role:nn #2 }
+    \str_compare:eNeTF { \mm_extract_role:nnn #1 } = { \mm_extract_role:nnn #2 }
       {
-        \str_compare:eNeTF { \mm_extract_name:nn #1 } > { \mm_extract_name:nn #2 }
+        \str_compare:eNeTF { \mm_extract_name:nnn #1 } > { \mm_extract_name:nnn #2 }
           { \sort_return_swapped: }
           { \sort_return_same: }
       }
       {
-        \str_compare:eNeTF { \mm_extract_role:nn #1 } > { \mm_extract_role:nn #2 }
+        \str_compare:eNeTF { \mm_extract_role:nnn #1 } > { \mm_extract_role:nnn #2 }
           { \sort_return_swapped: }
           { \sort_return_same: }
       }
@@ -541,7 +563,7 @@
 
         \seq_map_inline:Nn \g_mm_attendees_seq
           {
-            \str_case:enF { \mm_extract_role:nn ##1 }
+            \str_case:enF { \mm_extract_role:nnn ##1 }
               {
                 { chair }     { \seq_put_right:Nn \l_mm_chair_seq { ##1 } }
                 { secretary } { \seq_put_right:Nn \l_mm_sec_seq { ##1 } }
@@ -564,11 +586,11 @@
 
         \bool_if:NTF \g_mm_hierarchy_bool
           {
-            \seq_map_inline:Nn \l_mm_chair_seq { \mm_append_attendee_row:nn ##1 }
-            \seq_map_inline:Nn \l_mm_sec_seq { \mm_append_attendee_row:nn ##1 }
-            \seq_map_inline:Nn \l_mm_tres_seq { \mm_append_attendee_row:nn ##1 }
-            \seq_map_inline:Nn \l_mm_other_roles_seq { \mm_append_attendee_row:nn ##1 }
-            \seq_map_inline:Nn \l_mm_norole_seq { \mm_append_attendee_row:nn ##1 }
+            \seq_map_inline:Nn \l_mm_chair_seq { \mm_append_attendee_row:nnn ##1 }
+            \seq_map_inline:Nn \l_mm_sec_seq { \mm_append_attendee_row:nnn ##1 }
+            \seq_map_inline:Nn \l_mm_tres_seq { \mm_append_attendee_row:nnn ##1 }
+            \seq_map_inline:Nn \l_mm_other_roles_seq { \mm_append_attendee_row:nnn ##1 }
+            \seq_map_inline:Nn \l_mm_norole_seq { \mm_append_attendee_row:nnn ##1 }
           }
           {
             % Flattened list logic
@@ -582,7 +604,7 @@
             \bool_if:NT \g_mm_sort_attendees_bool
               { \seq_sort:Nn \l_tmpa_seq { \mm_sort_by_name:nn {##1} {##2} } }
 
-            \seq_map_inline:Nn \l_tmpa_seq { \mm_append_attendee_row:nn ##1 }
+            \seq_map_inline:Nn \l_tmpa_seq { \mm_append_attendee_row:nnn ##1 }
           }
 
         \begin{tabularx}
@@ -611,7 +633,7 @@
     \seq_clear:N \l_tmpa_seq
     \seq_map_inline:Nn \g_mm_attendees_seq
       {
-        \seq_put_right:Ne \l_tmpa_seq { \mm_extract_name:nn ##1 }
+        \seq_put_right:Ne \l_tmpa_seq { \mm_extract_name:nnn ##1 }
       }
     \bool_if:NT \g_mm_sort_attendees_bool
       {
@@ -1085,10 +1107,13 @@
 %   Renders the title block, metadata summary, attendee/guest tables, and generated agenda.
 %
 % --- People & Roles ---
-%
-% \attendee[role]{name}
-%   Registers an attendee. The optional [role] argument accepts built-in keys (chair, secretary, treasurer)
-%   or custom role strings (e.g., \attendee[Vice President]{Alice}).
+% \attendee[role, modifier]{Name}
+%   Registers an attendee. The optional argument accepts a comma-separated list containing:
+%     1. Role keys: Built-in role identifiers (chair, secretary, treasurer) or custom 
+%        role text (e.g., \attendee[Vice President]{Alice}).
+%     2. Ad Interim modifiers: adinterim, ai, or adint (e.g., \attendee[chair, ai]{Bob}).
+%   When an ad interim modifier is present, the translated "(Ad Interim)" suffix 
+%   is automatically appended to the role in the rendered attendees table.
 % \chair
 %   Getter shorthand that returns the stored name of the Chair.
 % \secretary
