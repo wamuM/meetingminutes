@@ -401,38 +401,6 @@
       { \tl_use:N \g_mm_meeting_type_tl }
   }
 
-% ============================================================
-% Shared Name Processing Helper
-% ============================================================
-% Splits by semicolon, trims spaces, handles empty input,
-% and sorts alphabetically if requested without variable collision.
-\seq_new:N \l__mm_process_raw_seq
-\tl_new:N \l__mm_process_item_tl
-
-\cs_new_protected:Npn \mm_process_name_list:nN #1#2
-  {
-    \seq_clear:N #2
-    \tl_if_blank:nF {#1}
-      {
-        \seq_set_split:Nnn \l__mm_process_raw_seq { ; } {#1}
-        \seq_map_inline:Nn \l__mm_process_raw_seq
-          {
-            \tl_set:Nn \l__mm_process_item_tl { ##1 }
-            \tl_trim_spaces:N \l__mm_process_item_tl
-            \tl_if_empty:NF \l__mm_process_item_tl
-              { \seq_put_right:NV #2 \l__mm_process_item_tl }
-          }
-        \bool_if:NT \g_mm_sort_attendees_bool
-          {
-            \seq_sort:Nn #2
-              {
-                \str_compare:eNeTF { ####1 } > { ####2 }
-                  { \sort_return_swapped: }
-                  { \sort_return_same: }
-              }
-          }
-      }
-  }
 
 % ============================================================
 % Attendees & Roles (Unified \attendee API)
@@ -648,6 +616,58 @@
   }
 
 % ============================================================
+% Shared Name Processing Helper
+% ============================================================
+% Splits by semicolon, trims spaces, handles empty input,
+% and sorts alphabetically if requested without variable collision.
+\seq_new:N \l__mm_process_raw_seq
+\tl_new:N \l__mm_process_item_tl
+
+\cs_new_protected:Npn \mm_process_name_list:nN #1#2
+  {
+    \tl_set:Nn \l__mm_process_item_tl { #1 }
+    \tl_trim_spaces:N \l__mm_process_item_tl
+    
+    \tl_if_eq:NnTF \l__mm_process_item_tl { \everyone }{
+    \seq_clear:N #2
+    \seq_map_inline:Nn \g_mm_attendees_seq
+      {
+        \seq_put_right:Ne #2 { \mm_extract_name:nnn ##1 }
+      }
+    \bool_if:NT \g_mm_sort_attendees_bool
+      {
+        \seq_sort:Nn #2
+          {
+            \str_compare:eNeTF { ##1 } > { ##2 }
+              { \sort_return_swapped: }
+              { \sort_return_same: }
+          }
+      }
+    }{
+    \seq_clear:N #2
+    \tl_if_blank:nF {#1}
+      {
+        \seq_set_split:Nnn \l__mm_process_raw_seq { ; } {#1}
+        \seq_map_inline:Nn \l__mm_process_raw_seq
+          {
+            \tl_set:Nn \l__mm_process_item_tl { ##1 }
+            \tl_trim_spaces:N \l__mm_process_item_tl
+            \tl_if_empty:NF \l__mm_process_item_tl
+              { \seq_put_right:NV #2 \l__mm_process_item_tl }
+          }
+        \bool_if:NT \g_mm_sort_attendees_bool
+          {
+            \seq_sort:Nn #2
+              {
+                \str_compare:eNeTF { ####1 } > { ####2 }
+                  { \sort_return_swapped: }
+                  { \sort_return_same: }
+              }
+          }
+      }
+    }
+  }
+% ============================================================
 % Guests
 % ============================================================
 \seq_new:N \g_mm_guests_seq
@@ -810,7 +830,7 @@
         {
           \PackageError{meetingminutes}
             {Named~vote~count~mismatch}
-            {The~number~of~voters(\int_eval:n{
+            {The~number~of~voters(\int_eval:e{
                   \seq_count:N \l_mm_vote_for_seq 
                 + \seq_count:N \l_mm_vote_against_seq 
                 + \seq_count:N \l_mm_vote_abstain_seq 
@@ -884,7 +904,7 @@
 
 \NewDocumentCommand{\electionoption}{ m m }
   {
-    \mm_process_name_list:nN {#2} \l_mm_election_voters_seq
+    \mm_process_name_list:nN {\use:e {#2}} \l_mm_election_voters_seq
     \int_set:Nn \l_tmpa_int { \seq_count:N \l_mm_election_voters_seq }
     
     \int_add:Nn \l_mm_election_total_int { \l_tmpa_int }
@@ -900,7 +920,7 @@
 
 \NewDocumentCommand{\abstention}{ m }
   {
-    \mm_process_name_list:nN {#1} \l_mm_election_voters_seq
+    \mm_process_name_list:nN {\use:e {#1}} \l_mm_election_voters_seq
     \int_set:Nn \l_tmpa_int { \seq_count:N \l_mm_election_voters_seq }
     
     \int_add:Nn \l_mm_election_total_int { \l_tmpa_int }
