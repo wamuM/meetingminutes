@@ -20,8 +20,8 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplClass
   {meetingminutes}
-  {2026-10-10}
-  {3.1}
+  {2026-10-20}
+  {3.1.1}
   {Meeting minutes document class}
 
 % ============================================================
@@ -774,7 +774,7 @@
         {
           \PackageError{meetingminutes}
             {Anonymous~vote~count~mismatch}
-            {The sum of votes (#2 + #3 + #4 = \int_eval:n{#2+#3+#4}) does not match the total number of attendees (\seq_count:N \g_mm_attendees_seq).}
+            {The~sum~of~votes~(#2~+~#3~+~#4~=~\int_eval:n{#2+#3+#4})~does~not~match~the~total~number~of~attendees~(\seq_count:N \g_mm_attendees_seq).}
         }
         {}
     }
@@ -810,7 +810,11 @@
         {
           \PackageError{meetingminutes}
             {Named~vote~count~mismatch}
-            {The number of voters does not match the total number of attendees (\seq_count:N \g_mm_attendees_seq).}
+            {The~number~of~voters(\int_eval:n{
+                  \seq_count:N \l_mm_vote_for_seq 
+                + \seq_count:N \l_mm_vote_against_seq 
+                + \seq_count:N \l_mm_vote_abstain_seq 
+            })~does~not~match~the~total~number~of~attendees~(\seq_count:N \g_mm_attendees_seq).}
         }
         {}
     }
@@ -857,7 +861,7 @@
         {
           \PackageError{meetingminutes}
             {Election~vote~count~mismatch}
-            {The total number of votes in the election (\int_use:N \l_mm_election_total_int) does not match the total number of attendees (\seq_count:N \g_mm_attendees_seq).}
+            {The~total~number~of~votes~in~the~election~(\int_use:N \l_mm_election_total_int)~does~not~match~the~total~number~of~attendees~(\seq_count:N \g_mm_attendees_seq).}
         }
         {}
     }
