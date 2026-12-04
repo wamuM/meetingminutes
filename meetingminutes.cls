@@ -21,7 +21,7 @@
 \ProvidesExplClass
   {meetingminutes}
   {2026-10-20}
-  {3.1.1}
+  {3.2.0}
   {Meeting minutes document class}
 
 % ============================================================
@@ -866,30 +866,47 @@
 \tl_new:N \g_mm_election_abstention_tl
 \int_new:N \l_mm_election_total_int
 \seq_new:N \l_mm_election_voters_seq
+\bool_new:N \l_mm_election_skip_check_bool
 
-\NewDocumentCommand{\election}{ m m }
+\NewDocumentCommand{\election}{ o m m }
   {
     \seq_gclear:N \g_mm_election_options_seq
     \tl_gclear:N \g_mm_election_abstention_tl
     \int_zero:N \l_mm_election_total_int
+    \bool_set_false:N \l_mm_election_skip_check_bool
 
-    #2
+    \IfValueT{#1}
+      {
+        \str_case:nnF {#1}
+          {
+            { multiplechoice } { \bool_set_true:N \l_mm_election_skip_check_bool }
+            { multi }          { \bool_set_true:N \l_mm_election_skip_check_bool }
+          }
+          {
+            \PackageError{meetingminutes}
+              {Unknown~election~option~'#1'}
+              {Valid~options~for~\string\election\space are~'multiplechoice'~or~'multi'.}
+          }
+      }
 
-    \bool_if:NT \g_mm_check_votes_bool {
-      \int_compare:nTF 
-        { \l_mm_election_total_int != \seq_count:N \g_mm_attendees_seq }
-        {
-          \PackageError{meetingminutes}
-            {Election~vote~count~mismatch}
-            {The~total~number~of~votes~in~the~election~(\int_use:N \l_mm_election_total_int)~does~not~match~the~total~number~of~attendees~(\seq_count:N \g_mm_attendees_seq).}
-        }
-        {}
-    }
+    #3
+
+    \bool_if:nT { \g_mm_check_votes_bool && ! \l_mm_election_skip_check_bool }
+      {
+        \int_compare:nTF 
+          { \l_mm_election_total_int != \seq_count:N \g_mm_attendees_seq }
+          {
+            \PackageError{meetingminutes}
+              {Election~vote~count~mismatch}
+              {The~total~number~of~votes~in~the~election~(\int_use:N \l_mm_election_total_int)~does~not~match~the~total~number~of~attendees~(\seq_count:N \g_mm_attendees_seq).}
+          }
+          {}
+      }
 
     \par
     \vspace{0.4em}
     \noindent
-    \textbf{\textsc{\mm_translate:n { election }:}}\c_space_tl \texttt{#1} \newline
+    \textbf{\textsc{\mm_translate:n { election }:}}\c_space_tl \texttt{#2} \newline
     \vspace{0.1em}
     \begin{tabularx}{\linewidth}{rX}
         \seq_use:Nn \g_mm_election_options_seq { \\ }
@@ -1161,8 +1178,9 @@
 %   Records a named vote with semicolon-separated lists of voter names for each outcome.
 % \anonymousvote{motion}{in_favour_count}{against_count}{abstentions_count}
 %   Records an anonymous vote using numerical counts for each outcome.
-% \election{title}{body}
+% \election[multi]{title}{body}
 %   Container block for an election vote containing \electionoption and \abstention entries.
+%   You can specify the [multi] parameter for elections where a person can vote multiple items
 % \electionoption{option_name}{voters}
 %   Adds an option row to an election block with a semicolon-separated list of voter names.
 % \abstention{voters}
