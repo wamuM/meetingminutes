@@ -21,7 +21,7 @@
 \ProvidesExplClass
   {meetingminutes}
   {2026-10-20}
-  {3.2.0}
+  {3.3.0}
   {Meeting minutes document class}
 
 % ============================================================
@@ -743,29 +743,24 @@
   }
 \makeatother
 
-\int_new:N \g_mm_checkbox_int
-
-\cs_new_protected:Npn \mm_checkbox: {
-  \int_gincr:N \g_mm_checkbox_int
-  \CheckBox[ name=mm-checkbox-\int_use:N \g_mm_checkbox_int ]{}
-}
-
 \NewDocumentCommand{\agendaitem}{m}
-  {
+{
     \refstepcounter{mmAgenda}
     \tl_gset:Nn \g_mm_current_agenda_item_tl {#1}
     \mm_agenda_write:nn {\themmAgenda} {#1}
 
-    \par\bigskip
-    \noindent
-    {
-      \Large\bfseries
-      \themmAgenda.
-      \bool_if:NT \g_mm_only_agenda_bool { \mm_checkbox: } \quad #1
-      \par
+    \bool_if:NF \g_mm_only_agenda_bool {
+        \par\bigskip
+        \noindent
+        {
+            \Large\bfseries
+            \themmAgenda.
+            \quad #1
+            \par
+        }
+        \medskip
     }
-    \medskip
-  }
+}
 
 \cs_new_protected:Npn \mm_print_agenda:
   {
