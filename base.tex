@@ -1,0 +1,44 @@
+\documentclass[]{meetingminutes}
+
+% Font Package
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ==== Institution Metadata ===== 
+\institution{Example Org}
+\department{Example Dep}
+\headerlogo{./logo.jpg}
+
+% ==== Meeting Metadata ===== 
+\title{Name}
+\type{ExtraordinaryGeneralAssembly}
+% Possible Types are:
+% - GeneralAssembly  - BoardMeeting  - ExtraordinaryGeneralAssembly
+
+\date{01/01/1970}
+\location{Despatx LinuxUPC}
+\starttime{}
+\endtime{}
+
+\attendee[chair]{wamu_M}
+\guest[FSF]{RMS}
+
+\begin{document}
+\maketitle
+
+\agendaitem{Free the software}
+
+\printtasks 
+\end{document}
+
+
+% Chuleta Bloques Especiales
+% ==========================
+% \agendaitem{content}
+% \vote{mocion}{lista de a favor}{lista en contra}{lista no voto}  (Los guests no votan en nada!!!)
+% \anonymousvote{mocion}{cuantos a favor}{cuantos en contra}{cuantos no han votado}
+% \election{mocion}{
+%       \electionoption{que opcion}{quien la vota}
+%       \absention{quien no ha votado}
+% }
+% \task[fecha_optional]{tarea}{responsable}
